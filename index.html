@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Home - MSU Voting System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-vote-yea me-3"></i>
+                    MSU Voting System
+                </h1>
+                <p class="lead mb-4">
+                    Participate in secure, transparent, and accessible digital elections. 
+                    Your voice matters in shaping the future of our university.
+                </p>
+                {% if not is_authenticated %}
+                <div class="d-grid gap-2 d-md-flex">
+                    <a href="{{ url_for('register') }}" class="btn btn-light btn-lg me-md-2">
+                        <i class="fas fa-user-plus me-2"></i>Register to Vote
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a>
+                </div>
+                {% else %}
+                <div class="d-grid gap-2 d-md-flex">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-light btn-lg me-md-2">
+                        <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+                    </a>
+                    <a href="{{ url_for('elections') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-poll me-2"></i>View Elections
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">{{ total_users }}</div>
+                            <div class="stat-label">Registered Voters</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">{{ total_votes }}</div>
+                            <div class="stat-label">Votes Cast</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">{{ active_elections|length }}</div>
+                            <div class="stat-label">Active Elections</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-number">100%</div>
+                            <div class="stat-label">Secure & Verified</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Active Elections Section -->
+{% if active_elections %}
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h2 class="fw-bold">
+                    <i class="fas fa-poll me-2 text-primary"></i>
+                    Active Elections
+                </h2>
+                <p class="text-muted">Participate in ongoing elections and make your voice heard</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            {% for election in active_elections %}
+            <div class="col-lg-6 mb-4">
+                <div class="card election-card h-100">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            {{ election.title }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ election.description or 'No description available.' }}</p>
+                        
+                        <div class="row text-center mb-3">
+                            <div class="col-6">
+                                <small class="text-muted">Start Date</small>
+                                <div class="fw-bold">{{ election.start_date|date }}</div>
+                            </div>
+                            <div class="col-6">
+                                <small class="text-muted">End Date</small>
+                                <div class="fw-bold">{{ election.end_date|date }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid">
+                            {% if is_authenticated %}
+                                <a href="{{ url_for('election_detail', election_id=election.id) }}" 
+                                   class="btn btn-primary">
+                                    <i class="fas fa-vote-yea me-2"></i>Vote Now
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('login') }}" class="btn btn-outline-primary">
+                                    <i class="fas fa-sign-in-alt me-2"></i>Login to Vote
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="fw-bold">
+                    <i class="fas fa-shield-alt me-2 text-primary"></i>
+                    Why Choose Our Voting System?
+                </h2>
+                <p class="text-muted">Built with security, transparency, and accessibility in mind</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-lock fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Secure & Encrypted</h5>
+                        <p class="card-text">
+                            All votes are encrypted using military-grade AES-256 encryption. 
+                            Your vote is anonymous and cannot be traced back to you.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-eye fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Transparent Process</h5>
+                        <p class="card-text">
+                            Complete audit trails and verification systems ensure transparency. 
+                            Every action is logged for accountability and trust.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <i class="fas fa-mobile-alt fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Mobile Friendly</h5>
+                        <p class="card-text">
+                            Vote from anywhere using your smartphone, tablet, or computer. 
+                            Our responsive design works on all devices.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row mb-5">
+            <div class="col-12 text-center">
+                <h2 class="fw-bold">
+                    <i class="fas fa-cogs me-2 text-primary"></i>
+                    How It Works
+                </h2>
+                <p class="text-muted">Simple steps to participate in democratic elections</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4 text-center">
+                <div class="mb-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px;">
+                        <span class="fw-bold fs-4">1</span>
+                    </div>
+                </div>
+                <h5>Register</h5>
+                <p class="text-muted">Create your account using your university System ID</p>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4 text-center">
+                <div class="mb-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px;">
+                        <span class="fw-bold fs-4">2</span>
+                    </div>
+                </div>
+                <h5>Login</h5>
+                <p class="text-muted">Access your dashboard with your secure credentials</p>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4 text-center">
+                <div class="mb-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px;">
+                        <span class="fw-bold fs-4">3</span>
+                    </div>
+                </div>
+                <h5>Vote</h5>
+                <p class="text-muted">Cast your vote in active elections securely</p>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4 text-center">
+                <div class="mb-3">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px;">
+                        <span class="fw-bold fs-4">4</span>
+                    </div>
+                </div>
+                <h5>Verify</h5>
+                <p class="text-muted">Receive confirmation and track your participation</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if not active_elections %}
+<!-- No Active Elections -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <div class="card">
+                    <div class="card-body py-5">
+                        <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                        <h3 class="text-muted">No Active Elections</h3>
+                        <p class="text-muted">
+                            There are currently no active elections. 
+                            {% if is_authenticated %}
+                                Check back later or view completed elections.
+                            {% else %}
+                                Register now to be ready for upcoming elections!
+                            {% endif %}
+                        </p>
+                        {% if not is_authenticated %}
+                        <a href="{{ url_for('register') }}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Register Now
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh election status every 30 seconds
+if ({{ active_elections|length }} > 0) {
+    setInterval(function() {
+        // In a real implementation, we would check election status via AJAX
+        // and update the UI accordingly
+    }, 30000);
+}
+</script>
+{% endblock %}

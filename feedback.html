@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback - MSU Voting System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="fw-bold">
+                <i class="fas fa-comments me-2 text-primary"></i>
+                Feedback & Continuous Improvement
+            </h3>
+            <p class="text-muted mb-0">Share your experience to help improve the system.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6 class="mb-0">Submit Feedback</h6>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Category (optional)</label>
+                            <select class="form-select" name="category">
+                                <option value="">Select category</option>
+                                <option value="usability">Usability</option>
+                                <option value="performance">Performance</option>
+                                <option value="features">Features</option>
+                                <option value="bug">Bug</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Rating (1-5, optional)</label>
+                            <input type="number" class="form-control" name="rating" min="1" max="5" placeholder="e.g., 5">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Message</label>
+                            <textarea class="form-control" name="message" rows="5" placeholder="Describe your feedback"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i>Submit
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">Recent Feedback</h6>
+                </div>
+                <div class="card-body">
+                    {% if feedback_list %}
+                    <div class="list-group">
+                        {% for f in feedback_list %}
+                        <div class="list-group-item">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ f.category or 'General' }}</h6>
+                                <small class="text-muted">{{ f.created_at|datetime }}</small>
+                            </div>
+                            {% if f.rating %}
+                            <div class="mb-1"><span class="badge bg-warning text-dark">Rating: {{ f.rating }}/5</span></div>
+                            {% endif %}
+                            <p class="mb-1">{{ f.message }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-muted">No feedback yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

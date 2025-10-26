@@ -1,0 +1,7 @@
+<form method="POST">
+    <input type="text" name="question" placeholder="Ask me anything..." required>
+    <button type="submit">Send</button>
+</form>
+{% if answer %}
+<div><strong>Bot:</strong> {{ answer }}</div>
+{% endif %}

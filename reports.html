@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - MSU Voting System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="fw-bold">
+                <i class="fas fa-chart-line me-2 text-primary"></i>
+                Reports & Analytics
+            </h3>
+            <p class="text-muted mb-0">Explore summaries, results, and statistical analysis.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6 class="mb-0">Recent Completed Elections</h6>
+                </div>
+                <div class="card-body">
+                    {% if completed_elections %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Ended</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for e in completed_elections %}
+                                <tr>
+                                    <td>{{ e.title }}</td>
+                                    <td>{{ e.end_date|datetime }}</td>
+                                    <td class="text-end">
+                                        <a href="{{ url_for('election_report', election_id=e.id) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-chart-pie me-1"></i>View Report
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-muted">No completed elections yet.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h6 class="mb-0">Tips</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>Open an election report to view charts.</li>
+                        <li>Switch time interval to minute/hour/day.</li>
+                        <li>Export results from admin tools if enabled.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

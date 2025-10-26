@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Election Report - MSU Voting System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h3 class="fw-bold mb-1">
+                    <i class="fas fa-chart-pie me-2 text-primary"></i>
+                    {{ results.election_title or 'Election Report' }}
+                </h3>
+                <div class="text-muted">Election ID: {{ election_id }}</div>
+            </div>
+            <a href="{{ url_for('reports_home') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-arrow-left me-1"></i>Back to Reports
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-lg-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.total_votes or 0 }}</div>
+                <div class="stat-label">Total Votes</div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.eligible_voters or 0 }}</div>
+                <div class="stat-label">Eligible Voters</div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.turnout_percentage or 0 }}%</div>
+                <div class="stat-label">Turnout</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Cumulative Results Over Time</h6>
+            <div class="d-flex align-items-center">
+                <label class="me-2 small text-muted">Interval</label>
+                <select id="intervalSelect" class="form-select form-select-sm" style="width: 140px;">
+                    <option value="minute">Minute</option>
+                    <option value="hour" selected>Hour</option>
+                    <option value="day">Day</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            <canvas id="lineChart" height="110"></canvas>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0">Final Results</h6>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('export_election_results', election_id=election_id, format='csv') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-file-csv me-1"></i>Export CSV
+                </a>
+                <a href="{{ url_for('export_election_results', election_id=election_id, format='json') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-file-code me-1"></i>Export JSON
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-lg-6">
+                    <canvas id="barChart" height="140"></canvas>
+                </div>
+                <div class="col-lg-6">
+                    <canvas id="pieChart" height="140"></canvas>
+                </div>
+            </div>
+            <hr>
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th class="text-end">Votes</th>
+                            <th class="text-end">Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in (results.candidates or []) %}
+                        <tr>
+                            <td>{{ c.candidate_name }}</td>
+                            <td class="text-end">{{ c.votes }}</td>
+                            <td class="text-end">{{ c.percentage }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('lineChart').getContext('2d');
+let lineChart;
+let barChart;
+let pieChart;
+
+function randomColor(seed) {
+  // Simple deterministic palette based on id hash
+  const h = (Math.abs((seed * 9301 + 49297) % 233280) / 233280) * 360;
+  return `hsl(${h}, 70%, 50%)`;
+}
+
+async function loadSeries(interval) {
+  const res = await fetch(`{{ url_for('api_election_time_series', election_id=election_id) }}?interval=${interval}`);
+  return await res.json();
+}
+
+function renderChart(data) {
+  const labels = data.labels || [];
+  const datasets = (data.series || []).map(s => {
+    const color = randomColor(s.candidate_id || 1);
+    return {
+      label: s.candidate_name || `Candidate ${s.candidate_id}`,
+      data: s.percentages || [],
+      fill: false,
+      borderColor: color,
+      backgroundColor: color,
+      tension: 0.2,
+    };
+  });
+
+  if (lineChart) {
+    lineChart.destroy();
+  }
+  lineChart = new Chart(ctx, {
+    type: 'line',
+    data: { labels, datasets },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      stacked: false,
+      plugins: {
+        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.formattedValue}%` } },
+        legend: { position: 'bottom' }
+      },
+      scales: {
+        y: { beginAtZero: true, max: 100, title: { display: true, text: 'Percentage %' } },
+        x: { title: { display: true, text: 'Time' } }
+      }
+    }
+  });
+}
+
+async function init() {
+  const intervalSelect = document.getElementById('intervalSelect');
+  const initial = intervalSelect.value;
+  const data = await loadSeries(initial);
+  renderChart(data);
+  intervalSelect.addEventListener('change', async () => {
+    const d = await loadSeries(intervalSelect.value);
+    renderChart(d);
+  });
+
+  // Build bar and pie charts from final results injected via template
+  const finalLabels = {{ (results.candidates | map(attribute='candidate_name') | list) | tojson }};
+  const finalVotes = {{ (results.candidates | map(attribute='votes') | list) | tojson }};
+  const finalPct = {{ (results.candidates | map(attribute='percentage') | list) | tojson }};
+
+  const barCtx = document.getElementById('barChart').getContext('2d');
+  const pieCtx = document.getElementById('pieChart').getContext('2d');
+  const colors = finalLabels.map((_, i) => randomColor(i + 1));
+
+  if (barChart) barChart.destroy();
+  barChart = new Chart(barCtx, {
+    type: 'bar',
+    data: {
+      labels: finalLabels,
+      datasets: [{
+        label: 'Votes',
+        data: finalVotes,
+        backgroundColor: colors
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, title: { display: true, text: 'Votes' } } }
+    }
+  });
+
+  if (pieChart) pieChart.destroy();
+  pieChart = new Chart(pieCtx, {
+    type: 'pie',
+    data: {
+      labels: finalLabels,
+      datasets: [{ data: finalPct, backgroundColor: colors }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+{% endblock %}
+
+

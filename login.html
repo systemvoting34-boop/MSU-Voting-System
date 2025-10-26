@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Login - MSU Voting System{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center py-5">
+        <div class="col-md-6 col-lg-5">
+            <div class="card">
+                <div class="card-header text-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Voter Login
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="mb-3">
+                            <label for="system_id" class="form-label">
+                                <i class="fas fa-id-card me-1"></i>
+                                System ID
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="system_id" 
+                                   name="system_id" 
+                                   placeholder="Enter your System ID (e.g., R2024001A)"
+                                   maxlength="10"
+                                   required
+                                   autocomplete="username">
+                            <div class="form-text">
+                                Format: R[year][4digits][letter] (e.g., R2024001A)
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-1"></i>
+                                Password
+                            </label>
+                            <input type="password" 
+                                   class="form-control" 
+                                   id="password" 
+                                   name="password" 
+                                   placeholder="Enter your password"
+                                   required
+                                   autocomplete="current-password">
+                        </div>
+                        
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Login
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <p class="mb-2">Don't have an account?</p>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Register as Voter
+                        </a>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Admin and Candidate users should use the desktop application.
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Security Notice -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="fas fa-shield-alt text-success me-2"></i>
+                        Security Notice
+                    </h6>
+                    <ul class="list-unstyled mb-0 small">
+                        <li class="mb-1">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Your login credentials are encrypted in transit
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check text-success me-2"></i>
+                            All voting data is anonymized and encrypted
+                        </li>
+                        <li class="mb-1">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Complete audit trails maintain election integrity
+                        </li>
+                        <li class="mb-0">
+                            <i class="fas fa-check text-success me-2"></i>
+                            Your vote cannot be traced back to your identity
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Format System ID input
+    const systemIdInput = document.getElementById('system_id');
+    
+    systemIdInput.addEventListener('input', function(e) {
+        let value = e.target.value.toUpperCase();
+        
+        // Remove any non-alphanumeric characters except the first R
+        if (value.length > 0 && value[0] !== 'R') {
+            value = 'R' + value.replace(/[^A-Z0-9]/g, '');
+        } else {
+            value = value.replace(/[^A-Z0-9]/g, '');
+        }
+        
+        // Limit to 10 characters
+        if (value.length > 10) {
+            value = value.substring(0, 10);
+        }
+        
+        e.target.value = value;
+    });
+    
+    // Auto-focus on first empty field
+    if (!systemIdInput.value) {
+        systemIdInput.focus();
+    } else {
+        document.getElementById('password').focus();
+    }
+});
+</script>
+{% endblock %}
